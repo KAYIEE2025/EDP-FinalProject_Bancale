@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TaskFlow — Smart Task Manager</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="scroll-bar"></div>
+
+<!-- SIDEBAR -->
+<aside id="sidebar">
+  <div class="sb-logo">
+    <div class="logo-mark">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>
+    <span class="logo-text">TaskFlow</span>
+    <span class="logo-ver">v2.0</span>
+  </div>
+  <div class="sb-section">
+    <div class="sb-label">Workspace</div>
+    <div class="sb-item active" data-filter="all" onclick="setFilter('all',this)">
+      <div class="sb-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></div>
+      All Tasks <span class="sb-cnt" id="cnt-all">0</span>
+    </div>
+    <div class="sb-item" data-filter="active" onclick="setFilter('active',this)">
+      <div class="sb-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div>
+      In Progress <span class="sb-cnt" id="cnt-active">0</span>
+    </div>
+    <div class="sb-item" data-filter="done" onclick="setFilter('done',this)">
+      <div class="sb-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></div>
+      Completed <span class="sb-cnt" id="cnt-done">0</span>
+    </div>
+  </div>
+    <div class="sb-section" style="margin-top:14px">
+    <div class="sb-label">Actions</div>
+    <div class="sb-item" onclick="clearDone()">
+      <div class="sb-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg></div>
+      Clear Completed
+    </div>
+    <div class="sb-item" onclick="openKbd()">
+      <div class="sb-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/></svg></div>
+      Keyboard Shortcuts
+    </div>
+  </div>
+  <div class="sb-footer">
+    <kbd>ESC</kbd> close &nbsp;·&nbsp; <kbd>N</kbd> new task<br>
+    <kbd>S</kbd> sidebar &nbsp;·&nbsp; <kbd>?</kbd> shortcuts
+  </div>
+</aside>
+<div id="overlay" onclick="closeSidebar()"></div>
+
+<!-- APP -->
+<div id="app">
+  <!-- TOPBAR -->
+  <header id="topbar">
+    <button class="tb-btn" onclick="toggleSidebar()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <div class="tb-crumb">
+      <span style="color:var(--text-tertiary)">Workspace</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+      <span class="tb-page" id="tb-page">All Tasks</span>
+    </div>
+    <div class="tb-div"></div>
+    <div class="tb-search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input id="search-input" type="text" placeholder="Search tasks…" autocomplete="off"/>
+      <span class="tb-kbd">⌘K</span>
+    </div>
+    <div id="win-badge">0×0</div>
+    <button class="tb-btn" id="theme-btn" onclick="toggleTheme()" title="Toggle Theme (T)">
+      <svg id="t-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+    </button>
+  </header>
+
+  <!-- HERO -->
+  <section id="hero">
+    <div id="p-bg">
+      <div class="p-blob pb1"></div>
+      <div class="p-blob pb2"></div>
+      <div class="p-blob pb3"></div>
+    </div>
+    <div class="hero-inner">
+      <div class="hero-pill"><div class="hero-dot"></div><span id="h-greet">Good morning</span></div>
+      <h1 class="hero-title">Manage your work,<br><span>stay in control.</span></h1>
+      <p class="hero-subtitle">TaskFlow is your intelligent task management companion. Organize, prioritize, and accomplish more with our beautifully designed interface.</p>
+      <div class="hero-cta">
+        <button class="btn btn-primary" onclick="scrollToContent()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Get Started
+        </button>
+        <button class="btn btn-ghost" onclick="openVideo()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+          Watch Video
+        </button>
+      </div>
+      <div class="hero-meta">
+        <div class="hm-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          <span id="h-date">—</span>
+        </div>
+        <div class="hm-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          <span id="h-time">—</span>
+        </div>
+        <div class="hm-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+          <span id="h-summary">0 tasks · 0 done</span>
+        </div>
+      </div>
+    </div>
+    <div class="hero-scroll-indicator" onclick="scrollToContent()">
+      <span>Scroll</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg>
+    </div>
+  </section>
+
+  <!-- STATS -->
+  <div class="stats-strip reveal">
+    <div class="stat-cell">
+      <div class="sc-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 00-2 2v16h16V8z"/></svg>Total Tasks</div>
+      <div class="sc-value" id="s-total">0</div>
+      <div class="sc-sub">all time</div>
+    </div>
+    <div class="stat-cell cell-green">
+      <div class="sc-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>Completed</div>
+      <div class="sc-value" id="s-done">0</div>
+      <div class="progress-track"><div class="progress-fill" id="s-prog"></div></div>
+    </div>
+    <div class="stat-cell cell-amber">
+      <div class="sc-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>In Progress</div>
+      <div class="sc-value" id="s-active">0</div>
+      <div class="sc-sub">pending</div>
+    </div>
+    <div class="stat-cell cell-red">
+      <div class="sc-label"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>High Priority</div>
+      <div class="sc-value" id="s-high">0</div>
+      <div class="sc-sub">needs attention</div>
+    </div>
+  </div>
+
+  <!-- PAGE -->
+  <div class="page">
+
+    <!-- ADD TASK PANEL -->
+    <div class="panel reveal" id="form-panel">
+      <div class="panel-hd">
+        <div class="panel-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></div>
+        <div class="panel-title">New Task</div>
+        <div class="panel-sub">Fill in the fields below</div>
+      </div>
+      <div class="panel-bd">
+        <div class="form-grid">
+          <div class="field fg-full">
+            <label class="field-label">Title <span style="color:var(--danger)">*</span></label>
+            <input class="fi" id="f-title" type="text" placeholder="What needs to be done?" autocomplete="off"/>
+            <span class="field-err" id="f-err">Title is required.</span>
+          </div>
+          <div class="field fg-full">
+            <label class="field-label">Description</label>
+            <textarea class="fi fi-ta" id="f-desc" placeholder="Optional notes…"></textarea>
+          </div>
+          <div class="field">
+            <label class="field-label">Category</label>
+            <select class="fi fi-sel" id="f-cat"><option>General</option><option>Work</option><option>Personal</option><option>Study</option><option>Health</option></select>
+          </div>
+          <div class="field">
+            <label class="field-label">Priority</label>
+            <select class="fi fi-sel" id="f-priority"><option value="medium">Medium</option><option value="high">High</option><option value="low">Low</option></select>
+          </div>
+          <div class="field">
+            <label class="field-label">Due Date</label>
+            <input class="fi" id="f-due" type="date"/>
+          </div>
+          <div class="field">
+            <label class="field-label">Estimated Time</label>
+            <select class="fi fi-sel" id="f-time"><option value="">— None —</option><option>15 min</option><option>30 min</option><option>1 hour</option><option>2 hours</option><option>Half day</option><option>Full day</option></select>
+          </div>
+        </div>
+      </div>
+      <div class="form-ft">
+        <button class="btn btn-primary" onclick="submitTask()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Add Task
+        </button>
+        <button class="btn btn-ghost" onclick="resetForm()">Clear</button>
+        <div class="form-hint"><kbd>Ctrl</kbd>+<kbd>Enter</kbd> to submit</div>
+      </div>
+    </div>
+
+    <!-- TASK LIST PANEL -->
+    <div class="panel reveal">
+      <div class="panel-hd">
+        <div class="panel-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg></div>
+        <div class="panel-title" id="list-hd">All Tasks</div>
+        <div class="panel-sub" id="list-cnt">0 tasks</div>
+      </div>
+      <div class="list-tb">
+        <button class="f-pill on" onclick="chipFilter('all',this)">All</button>
+        <button class="f-pill" onclick="chipFilter('active',this)">Active</button>
+        <button class="f-pill" onclick="chipFilter('done',this)">Done</button>
+        <button class="f-pill" onclick="chipFilter('high',this)">High</button>
+        <button class="f-pill" onclick="chipFilter('medium',this)">Medium</button>
+        <button class="f-pill" onclick="chipFilter('low',this)">Low</button>
+      </div>
+      <div id="task-list"></div>
+    </div>
+
+    <!-- TUTORIAL PANEL -->
+    <div class="panel reveal">
+      <div class="panel-hd">
+        <div class="panel-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 19.5A2.5 2.5 0 016.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z"/><path d="M8 7h8"/><path d="M8 11h6"/><path d="M8 15h5"/></svg></div>
+        <div class="panel-title">System Navigation Tutorial</div>
+        <div id="tutorial-step">Step 1 of 5</div>
+      </div>
+      <div class="tutorial-inner">
+        <div class="tutorial-stage">
+          <div class="tutorial-content" id="tutorial-content">
+            <div class="tutorial-step active" data-step="1">
+              <h3>Welcome to TaskFlow</h3>
+              <p>Let's learn how to navigate the system efficiently. This tutorial will guide you through the main features and shortcuts.</p>
+              <div class="tutorial-highlight">
+                <strong>Tip:</strong> Press <kbd>?</kbd> anytime to see keyboard shortcuts.
+              </div>
+            </div>
+            <div class="tutorial-step" data-step="2">
+              <h3>Sidebar Navigation</h3>
+              <p>The sidebar is your main navigation hub. Use it to filter tasks by status and priority.</p>
+              <ul class="tutorial-features">
+                <li>📊 All Tasks - View complete task list</li>
+                <li>⏳ In Progress - Active tasks only</li>
+                <li>✅ Completed - Finished tasks</li>
+                <li>🔴 High Priority - Urgent tasks</li>
+              </ul>
+              <div class="tutorial-highlight">
+                <strong>Shortcut:</strong> Press <kbd>S</kbd> to toggle sidebar.
+              </div>
+            </div>
+            <div class="tutorial-step" data-step="3">
+              <h3>Creating Tasks</h3>
+              <p>Add new tasks quickly using the form panel. Fill in details to stay organized.</p>
+              <ul class="tutorial-features">
+                <li>📝 Title - Required field</li>
+                <li>📄 Description - Optional notes</li>
+                <li>🏷️ Category - Work, Personal, Study, etc.</li>
+                <li>⭐ Priority - High, Medium, Low</li>
+                <li>📅 Due Date - Set deadlines</li>
+                <li>⏱️ Time - Estimate duration</li>
+              </ul>
+              <div class="tutorial-highlight">
+                <strong>Shortcut:</strong> Press <kbd>N</kbd> to focus on new task form.
+              </div>
+            </div>
+            <div class="tutorial-step" data-step="4">
+              <h3>Task Management</h3>
+              <p>Once tasks are created, you can manage them efficiently from the task list.</p>
+              <ul class="tutorial-features">
+                <li>✅ Click checkbox or button to complete tasks</li>
+                <li>🗑️ Delete tasks with the delete button</li>
+                <li>🔍 Use search to find specific tasks</li>
+                <li>🏷️ Filter by category or priority</li>
+              </ul>
+              <div class="tutorial-highlight">
+                <strong>Shortcut:</strong> Press <kbd>Ctrl</kbd>+<kbd>K</kbd> to search.
+              </div>
+            </div>
+            <div class="tutorial-step" data-step="5">
+              <h3>Productivity Features</h3>
+              <p>Master these features to boost your productivity:</p>
+              <ul class="tutorial-features">
+                <li>📊 Statistics Dashboard - Track your progress</li>
+                <li>🎨 Theme Toggle - Switch between light/dark modes</li>
+                <li>⌨️ Keyboard Shortcuts - Work faster</li>
+                <li>📱 Responsive Design - Use on any device</li>
+              </ul>
+              <div class="tutorial-highlight">
+                <strong>Pro Tip:</strong> Press <kbd>T</kbd> to toggle theme instantly.
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="tutorial-controls">
+          <div class="tutorial-progress">
+            <div class="progress-dots">
+              <span class="dot active" onclick="goToStep(1)"></span>
+              <span class="dot" onclick="goToStep(2)"></span>
+              <span class="dot" onclick="goToStep(3)"></span>
+              <span class="dot" onclick="goToStep(4)"></span>
+              <span class="dot" onclick="goToStep(5)"></span>
+            </div>
+          </div>
+          <div class="tutorial-buttons">
+            <button class="btn btn-ghost" id="tutorial-prev" onclick="prevStep()" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg> Previous
+            </button>
+            <button class="btn btn-primary" id="tutorial-next" onclick="nextStep()">
+              Next <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div><!-- /app -->
+
+<!-- VIDEO MODAL -->
+<div class="modal-bg" id="video-modal">
+  <div class="video-modal-box">
+    <div class="video-modal-hd">
+      <div class="video-modal-ttl">TaskFlow Overview Video</div>
+      <button class="tb-btn" onclick="closeVideo()" style="border:none">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="video-modal-content">
+      <div class="video-wrapper">
+        <video id="overview-video" controls preload="metadata" style="width: 100%; border-radius: var(--radius);">
+          <source src="Tutorial.mp4" type="video/mp4"/>
+          Your browser does not support the video tag.
+        </video>
+      </div>
+      <div class="video-info">
+        <h4>Learn TaskFlow in 2 Minutes</h4>
+        <p>Discover how to efficiently manage your tasks with our comprehensive overview video covering all key features.</p>
+        <div class="video-features">
+          <div class="video-feature">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 2H6a2 2 0 00-2 2v16h16V8z"/></svg>
+            <span>Task Creation</span>
+          </div>
+          <div class="video-feature">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/></svg>
+            <span>Priority Management</span>
+          </div>
+          <div class="video-feature">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Progress Tracking</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- DELETE MODAL -->
+<div class="modal-bg" id="del-modal">
+  <div class="modal-box">
+    <div class="modal-hd">
+      <div class="modal-icon-wrap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg></div>
+      <div>
+        <div class="modal-ttl">Delete task?</div>
+        <div class="modal-desc" id="del-desc">This cannot be undone.</div>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-danger" onclick="doDelete()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- KBD PANEL -->
+<div class="kbd-bg" id="kbd-panel">
+  <div class="kbd-box">
+    <div class="kbd-hd">
+      <div class="kbd-hd-ttl">Keyboard Shortcuts</div>
+      <button class="tb-btn" onclick="closeKbd()" style="border:none">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <table class="kbd-tbl">
+      <tr><td>Toggle sidebar</td><td><kbd>S</kbd></td></tr>
+      <tr><td>New task (focus form)</td><td><kbd>N</kbd></td></tr>
+      <tr><td>Search</td><td><kbd>Ctrl</kbd> <kbd>K</kbd></td></tr>
+      <tr><td>Submit form</td><td><kbd>Ctrl</kbd> <kbd>Enter</kbd></td></tr>
+      <tr><td>Toggle light / dark</td><td><kbd>T</kbd></td></tr>
+      <tr><td>Show this panel</td><td><kbd>?</kbd></td></tr>
+      <tr><td>Close / dismiss</td><td><kbd>ESC</kbd></td></tr>
+    </table>
+  </div>
+</div>
+
+<div id="toasts"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
